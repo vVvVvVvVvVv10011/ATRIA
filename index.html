@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATRIA - Intake Console</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: monospace;
+  background: #0b0f14;
+  color: #c9d1d9;
+}
+
+.header {
+  padding: 16px;
+  border-bottom: 1px solid #1f2937;
+  background: #0d1117;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.header p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #8b949e;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px;
+}
+
+.panel {
+  border: 1px solid #1f2937;
+  background: #0d1117;
+  padding: 12px;
+}
+
+.panel h2 {
+  font-size: 12px;
+  margin: 0 0 10px;
+  color: #58a6ff;
+}
+
+label {
+  font-size: 11px;
+  color: #8b949e;
+  display: block;
+  margin-top: 10px;
+}
+
+input, textarea, select {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  background: #0b0f14;
+  border: 1px solid #1f2937;
+  color: #c9d1d9;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+button {
+  margin-top: 10px;
+  padding: 8px;
+  width: 100%;
+  background: #238636;
+  border: none;
+  color: white;
+  font-family: monospace;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2ea043;
+}
+
+.log {
+  height: 300px;
+  overflow: auto;
+  font-size: 11px;
+  white-space: pre-wrap;
+  border-top: 1px solid #1f2937;
+  padding-top: 8px;
+  color: #8b949e;
+}
+
+.tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border: 1px solid #30363d;
+  display: inline-block;
+  margin-left: 6px;
+  color: #8b949e;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h1>ATRIA :: DATA OPS INTAKE CONSOLE</h1>
+  <p>structured ingestion → normalization → export pipeline</p>
+</div>
+
+<div class="container">
+
+  <!-- INPUT -->
+  <div class="panel">
+    <h2>INTAKE</h2>
+
+    <label>Vendor Name</label>
+    <input id="name">
+
+    <label>Email</label>
+    <input id="email">
+
+    <label>Capability</label>
+    <textarea id="capability"></textarea>
+
+    <label>Data Type</label>
+    <select id="type">
+      <option>Image</option>
+      <option>Text</option>
+      <option>Audio</option>
+      <option>Video</option>
+    </select>
+
+    <button onclick="submitSignal()">QUEUE SIGNAL</button>
+    <button onclick="exportData()">EXPORT JSON</button>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="panel">
+    <h2>PIPELINE LOG <span class="tag">SESSION</span></h2>
+    <div id="log" class="log"></div>
+  </div>
+
+</div>
+
+<script>
+
+let queue = [];
+
+function submitSignal() {
+  const signal = {
+    id: "sig_" + Date.now(),
+    status: "QUEUED",
+    identity: {
+      name: document.getElementById("name").value,
+      email: document.getElementById("email").value
+    },
+    capability: document.getElementById("capability").value,
+    type: document.getElementById("type").value,
+    timestamp: new Date().toISOString()
+  };
+
+  queue.push(signal);
+
+  document.getElementById("log").textContent +=
+    JSON.stringify(signal, null, 2) + "\n\n";
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(queue, null, 2)], {
+    type: "application/json"
+  });
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "atria_signals.json";
+  a.click();
+}
+
+</script>
+
+</body>
+</html>
